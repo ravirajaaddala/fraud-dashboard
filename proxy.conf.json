@@ -1,0 +1,11 @@
+{
+  "/fraud-analysis": {
+    "target": "http://localhost:8180",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug",
+    "pathRewrite": {
+      "^/fraud-analysis": "/fraud-analysis"
+    }
+  }
+}

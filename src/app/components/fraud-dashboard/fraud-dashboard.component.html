@@ -1,0 +1,75 @@
+<header class="dashboard-header">
+  <h1>Fraud Detection Dashboard</h1>
+</header>
+
+<div class="table-container">
+  <table class="fraud-table">
+    <thead>
+      <tr>
+        <th>User ID</th>
+        <th>Status</th>
+        <th>Last Device</th>
+        <th>Last Location</th>
+        <th>Recent Attempts</th>
+        <th>Known Devices</th>
+        <th>Known Locations</th>
+        <th>Notes</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let user of flaggedUsers" [class.flagged-row]="user.flaggedAlready">
+        <td class="user-id">{{ user.userId }}</td>
+        <td>
+          <span [ngClass]="{'flagged': user.flaggedAlready, 'safe': !user.flaggedAlready}">
+            {{ user.flaggedAlready ? 'Flagged' : 'Safe' }}
+          </span>
+        </td>
+        <td>{{ user.lastKnownDevice }}</td>
+        <td>{{ user.lastKnownLocation }}</td>
+        <td class="attempts">{{ user.recentLoginAttempts }}</td>
+        <td class="devices">
+          <div class="chip-container">
+            <span class="chip" *ngFor="let device of user.devices">{{ device }}</span>
+          </div>
+        </td>
+        <td class="locations">
+          <div class="chip-container">
+            <span class="chip" *ngFor="let location of user.locations">{{ location }}</span>
+          </div>
+        </td>
+        <td class="notes-cell">
+          <ng-container *ngIf="editingUser !== user.userId; else editingTemplate">
+            <div class="notes-content">
+              <span class="notes-text" [class.empty-notes]="!user.notes?.trim()">
+                {{ user.notes?.trim() || 'No notes' }}
+              </span>
+              <button class="edit-button" (click)="startEditing(user.userId)" title="Edit notes">
+                Edit
+              </button>
+            </div>
+          </ng-container>
+          <ng-template #editingTemplate>
+            <div class="editing-container">
+              <textarea 
+                [(ngModel)]="user.notes" 
+                class="notes-input" 
+                placeholder="Add notes..."
+                rows="2"
+                #notesInput
+                (keydown.enter)="$event.preventDefault(); updateNotes(user)"
+              ></textarea>
+            </div>
+          </ng-template>
+        </td>
+        <td>
+          <ng-container *ngIf="editingUser === user.userId">
+            <button class="save-button" (click)="updateNotes(user)">
+              Save
+            </button>
+          </ng-container>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
